@@ -8,3 +8,5 @@ tests/_test_audit.jsonl
 docs/study-*.png
 .ruff_cache/
 eval-report.json
+audit*.jsonl.head*
+tests/_test_audit.jsonl.head*

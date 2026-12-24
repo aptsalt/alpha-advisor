@@ -67,11 +67,12 @@ that posting is a feature you can click:
 - **Self-evaluation** — an LLM-as-judge scores **groundedness** and **suitability**, plus a
   deterministic **citation-coverage** metric. Offline scorecard: `python run_eval.py`.
 - **Human-in-the-loop** — a real `interrupt()` persists the run; the advisor approves/rejects;
-  in memory by default. With `ALPHA_CHECKPOINT_DB` set, a Postgres checkpointer is meant to let
-  another replica resume it (not covered by the tests).
+  in memory by default. With `ALPHA_CHECKPOINT_DB` set (and `langgraph-checkpoint-postgres` plus
+  `psycopg[binary]` installed), paused runs live in Postgres and another replica can resume them.
 - **Tamper-evident audit** — append-only, SHA-256 hash-chained JSONL with `verify()`, which
-  detects edited or removed lines inside the log. It has no external anchor, so truncating the
-  end or rewriting the whole file is not detected.
+  detects edited or removed lines, including lines cut from the end, using a head anchor file
+  (`<log>.head`). Anyone who can rewrite both files can still forge the log, and one process
+  should write a given log. A log without its anchor fails verification until the next write.
 - **Token-level streaming** — the briefing types out live over SSE.
 - **Provider-portable** — `mock` (no keys) · `ollama` (local) · `azure` (production) — same graph.
 
@@ -130,7 +131,7 @@ uvicorn alpha.api:app --port 8200
 # Evaluation harness (scorecard → eval-report.json)
 python run_eval.py
 
-# Tests (6 end-to-end, mock mode) and lint
+# Tests (mock mode; the real-Postgres test runs if ALPHA_TEST_POSTGRES_URL is set) and lint
 pip install -r requirements-dev.txt
 pytest tests
 ruff check .
@@ -144,9 +145,13 @@ not call Azure.
 
 ### API
 
+The API is open by default. Set `ALPHA_API_KEY` to require an `X-API-Key` header on every
+`/api/` route except `/api/health`. The bundled web UI does not send the header, so this is for
+API-only deployments. Run ids are random; use the `run_id` returned by the review call.
+
 ```bash
 curl -s -X POST localhost:8200/api/review/stream  -d '{"request":"review Jane Harrington"}' -H "Content-Type: application/json"
-curl -s -X POST localhost:8200/api/review/run-1/decision -d '{"decision":"approved"}' -H "Content-Type: application/json"
+curl -s -X POST localhost:8200/api/review/<run_id>/decision -d '{"decision":"approved"}' -H "Content-Type: application/json"
 curl -s        localhost:8200/api/portfolio/scan
 curl -s        localhost:8200/api/graph/C-1001
 ```
@@ -175,7 +180,7 @@ src/alpha/
   rag/                     vectorstore.py (numpy) · graphrag.py (networkx) · neo4j_adapter.py
   data/synth.py            synthetic clients, documents, knowledge graph
   web/index.html           single-page UI (served by the API)
-tests/test_smoke.py        6 end-to-end tests
+tests/                     end-to-end graph tests plus API, audit, checkpoint and Neo4j adapter tests
 docs/                      architecture · frameworks · interview-qa · deployment · study-guide.html · static demo
 ```
 
