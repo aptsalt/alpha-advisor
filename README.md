@@ -73,6 +73,7 @@ that posting is a feature you can click:
   detects edited or removed lines, including lines cut from the end, using a head anchor file
   (`<log>.head`). Anyone who can rewrite both files can still forge the log, and one process
   should write a given log. A log without its anchor fails verification until the next write.
+  To delete or rotate a log, remove `<log>` and `<log>.head` together.
 - **Token-level streaming** — the briefing types out live over SSE.
 - **Provider-portable** — `mock` (no keys) · `ollama` (local) · `azure` (production) — same graph.
 

@@ -1,5 +1,9 @@
 """API key, run ids, approval default and the audit head anchor."""
+import os
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,6 +13,7 @@ from alpha.api import app
 from alpha.nodes import approval
 
 client = TestClient(app)
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
@@ -88,3 +93,14 @@ def test_concurrent_writes_keep_one_chain(log_path):
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda i: audit.log("event", {"i": i}), range(200)))
     assert audit.verify()
+
+
+def test_cli_verifies_on_a_second_run_over_the_same_log(tmp_path):
+    # run.py starts a fresh log each time; the anchor has to be reset with it.
+    env = {**os.environ, "ALPHA_AUDIT_PATH": str(tmp_path / "cli.jsonl"), "PYTHONPATH": str(ROOT / "src")}
+    for _ in range(2):
+        done = subprocess.run(
+            [sys.executable, str(ROOT / "run.py"), "review Jane Harrington", "--approve"],
+            env=env, cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True,
+        )
+        assert "PASS" in done.stdout.split("tamper-check")[-1]

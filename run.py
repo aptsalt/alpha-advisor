@@ -66,8 +66,7 @@ def main() -> None:
     args = ap.parse_args()
 
     # Fresh audit log per run for a clean demo.
-    if os.path.exists(config.AUDIT_PATH):
-        os.remove(config.AUDIT_PATH)
+    audit.reset()
 
     _banner()
     app = build_graph()

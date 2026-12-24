@@ -68,6 +68,16 @@ def _resume_chain() -> None:
             pass
 
 
+def reset() -> None:
+    """Start a new log: remove the file and its anchor together, or verify() would fail."""
+    global _last_hash, _initialized
+    with _lock:
+        for path in (config.AUDIT_PATH, _head_path(config.AUDIT_PATH)):
+            if os.path.exists(path):
+                os.remove(path)
+        _last_hash, _initialized = "GENESIS", False
+
+
 def log(event: str, payload: dict[str, Any], *, run_id: str = "") -> None:
     """Write one audit record, chaining each line's hash to the previous one."""
     global _last_hash
