@@ -6,3 +6,5 @@ audit*.jsonl
 tests/_test_audit.jsonl
 .pytest_cache/
 docs/study-*.png
+.ruff_cache/
+eval-report.json
