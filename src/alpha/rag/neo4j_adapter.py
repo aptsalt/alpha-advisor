@@ -113,7 +113,7 @@ class Neo4jKnowledgeGraph:
         return KnowledgeGraph.as_facts(self, client_id)  # type: ignore[arg-type]
 
 
-def from_env() -> "Neo4jKnowledgeGraph":
+def from_env() -> Neo4jKnowledgeGraph:
     return Neo4jKnowledgeGraph(
         os.environ["ALPHA_GRAPH_DB"],
         os.getenv("NEO4J_USER", "neo4j"),

@@ -139,7 +139,7 @@ def decide(run_id: str, body: Decision) -> dict:
     try:
         snapshot = _graph.get_state(thread)
     except Exception:
-        raise HTTPException(404, "unknown run_id")
+        raise HTTPException(404, "unknown run_id") from None
     if not snapshot.next:  # nothing pending → run already finished or never existed
         raise HTTPException(409, "run is not awaiting a decision")
 
