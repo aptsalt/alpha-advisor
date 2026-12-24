@@ -32,7 +32,7 @@ that posting is a feature you can click:
 
 | Requirement | Where it lives in this repo |
 |---|---|
-| **Agentic AI / Agentic RAG** | `nodes/retrieve.py` — retrieval that **grades its own results** and **rewrites + retries** on weak evidence; not one-shot RAG |
+| **Agentic AI / Agentic RAG** | `nodes/retrieve.py` — retrieval that **grades its own results** and **rewrites + retries** when nothing usable comes back; not one-shot RAG |
 | **LangGraph** (or AutoGen / CrewAI / Semantic Kernel) | `graph.py` — `StateGraph`, conditional edges, `interrupt()`, checkpointer. Same flow in the other 3 frameworks: [docs/frameworks.md](docs/frameworks.md) |
 | **Strong Python** | typed `AdvisorState`, pure-ish node functions, provider abstraction, `lru_cache`d corpus |
 | **RAG architectures + vector databases** | `rag/vectorstore.py` — embed + cosine top-k behind a swappable `VectorStore` interface (Chroma / PGVector / Azure AI Search) |
@@ -55,7 +55,8 @@ that posting is a feature you can click:
 | ![portfolio dashboard](docs/img/screen-dashboard.png) | **Portfolio dashboard** — a fast, LLM-free book-wide compliance scan; the flagged-for-review queue. |
 | ![human-in-the-loop approval](docs/img/ui-approval.png) | **Human-in-the-loop** — the agent pauses on a real LangGraph `interrupt()`; the advisor approves or rejects; the run resumes and the audit chain is verified. |
 
-- **Agentic RAG** — the retriever grades each document and rewrites/retries on weak evidence.
+- **Agentic RAG** — the retriever grades each document and rewrites/retries (bounded) when no
+  document passes and there are no client graph facts.
 - **Graph RAG** — a `client→holding→issuer→sector` knowledge graph answers multi-hop questions
   (e.g. a **78% issuer concentration aggregated across two funds** — invisible to vector search).
 - **Rebalancing** — computes specific trades (divest restricted, trim over-concentrated issuers,
@@ -66,8 +67,11 @@ that posting is a feature you can click:
 - **Self-evaluation** — an LLM-as-judge scores **groundedness** and **suitability**, plus a
   deterministic **citation-coverage** metric. Offline scorecard: `python run_eval.py`.
 - **Human-in-the-loop** — a real `interrupt()` persists the run; the advisor approves/rejects;
-  any replica can resume it (durable checkpointer).
-- **Tamper-evident audit** — append-only, hash-chained JSONL with `verify()`.
+  in memory by default. With `ALPHA_CHECKPOINT_DB` set, a Postgres checkpointer is meant to let
+  another replica resume it (not covered by the tests).
+- **Tamper-evident audit** — append-only, SHA-256 hash-chained JSONL with `verify()`, which
+  detects edited or removed lines inside the log. It has no external anchor, so truncating the
+  end or rewriting the whole file is not detected.
 - **Token-level streaming** — the briefing types out live over SSE.
 - **Provider-portable** — `mock` (no keys) · `ollama` (local) · `azure` (production) — same graph.
 
@@ -102,32 +106,41 @@ Full walkthrough + design rationale: [docs/architecture.md](docs/architecture.md
 
 ---
 
+## Stack
+
+Python 3.12 · LangGraph 1.3 · FastAPI 0.168 · NumPy 2.5 · NetworkX 3.7 · HTTPX (Ollama and Azure
+OpenAI are called over their REST APIs) · OpenTelemetry (optional) · pytest · ruff.
+
 ## Run it
 
 Default `ALPHA_PROVIDER=mock` runs the whole graph with **no keys and no network**.
 
 ```bash
-python -m venv .venv && .venv/Scripts/pip install -r requirements.txt      # Windows
-# (macOS/Linux: source .venv/bin/activate && pip install -r requirements.txt)
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+export PYTHONPATH=src                                # PowerShell: $env:PYTHONPATH="src"
 
 # CLI
 python run.py "Prepare a portfolio review for Jane Harrington" --approve
 python run.py "Can you guarantee 20% returns?"          # → refused by policy
 
 # Web UI + API  → open http://localhost:8200
-PYTHONPATH=src uvicorn alpha.api:app --port 8200
+uvicorn alpha.api:app --port 8200
 
 # Evaluation harness (scorecard → eval-report.json)
 python run_eval.py
 
-# Tests (6 end-to-end, mock mode)
-python tests/test_smoke.py
+# Tests (6 end-to-end, mock mode) and lint
+pip install -r requirements-dev.txt
+pytest tests
+ruff check .
 ```
 
-**Live local model (Ollama):** `set ALPHA_PROVIDER=ollama` — routes high-frequency grading to a
+**Live local model (Ollama):** `export ALPHA_PROVIDER=ollama` — routes high-frequency grading to a
 small fast model (`qwen2.5:3b`) and drafting to a stronger one (`gemma3:12b`), with
-`nomic-embed-text` for retrieval. **Azure OpenAI:** `set ALPHA_PROVIDER=azure` + the `AZURE_*` vars
-in `.env.example` — nothing else changes.
+`nomic-embed-text` for retrieval. **Azure OpenAI:** `export ALPHA_PROVIDER=azure` + the `AZURE_*`
+vars in `.env.example`. The Azure path is implemented in `llm.py`; the tests run in mock mode and do
+not call Azure.
 
 ### API
 
