@@ -24,10 +24,11 @@ def make_checkpointer():
         try:
             from langgraph.checkpoint.postgres import PostgresSaver
 
-            saver = PostgresSaver.from_conn_string(url)
-            # Some versions return a context manager; enter it for a long-lived saver.
-            if hasattr(saver, "__enter__"):
-                saver = saver.__enter__()
+            # from_conn_string is a context manager that owns the connection. It has to stay
+            # referenced: once it is garbage-collected the connection is closed.
+            context = PostgresSaver.from_conn_string(url)
+            saver = context.__enter__()
+            saver.connection_context = context
             saver.setup()  # idempotent: creates the checkpoint tables if absent
             return saver
         except Exception as e:  # noqa: BLE001
