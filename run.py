@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import uuid
 
 # UTF-8 console so box-drawing / glyphs render on Windows (cp1252) too.
 try:
@@ -70,7 +71,7 @@ def main() -> None:
 
     _banner()
     app = build_graph()
-    thread = {"configurable": {"thread_id": "demo-run"}}
+    thread = {"configurable": {"thread_id": f"demo-{uuid.uuid4().hex[:12]}"}}
 
     # 1. Run until the interrupt (the human-approval gate).
     result = app.invoke({"request": args.request}, thread)
@@ -98,7 +99,7 @@ def main() -> None:
         decision, note = "rejected", args.note
     else:
         choice = input("\n  [a]pprove / [r]eject / [e]dit? ").strip().lower()
-        decision = {"a": "approved", "r": "rejected", "e": "edited"}.get(choice, "approved")
+        decision = {"a": "approved", "r": "rejected", "e": "edited"}.get(choice, "rejected")
         note = args.note or (input("  note: ").strip() if decision in ("rejected", "edited") else "")
     print(f"\n  → advisor decision: {decision}")
 
