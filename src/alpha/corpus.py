@@ -10,7 +10,6 @@ import os
 from functools import lru_cache
 
 from .data import synth
-from .rag.graphrag import KnowledgeGraph
 from .rag.vectorstore import VectorStore
 
 

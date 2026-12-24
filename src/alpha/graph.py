@@ -23,18 +23,21 @@ from langgraph.graph import END, START, StateGraph
 
 from . import telemetry
 from .checkpoint import make_checkpointer
-from .state import AdvisorState
-from .nodes.plan import plan_node
-from .nodes.guardrails import (
-    input_guard_node, output_guard_node, route_after_input_guard, refuse_node,
-)
-from .nodes.retrieve import retrieve_node, rewrite_node, should_retry
-from .nodes.market import market_node
-from .nodes.compliance import compliance_node
-from .nodes.rebalance import rebalance_node
-from .nodes.draft import draft_node
 from .nodes.approval import approval_node, route_after_approval
-from .nodes.finalize import finalize_node, discard_node
+from .nodes.compliance import compliance_node
+from .nodes.draft import draft_node
+from .nodes.finalize import discard_node, finalize_node
+from .nodes.guardrails import (
+    input_guard_node,
+    output_guard_node,
+    refuse_node,
+    route_after_input_guard,
+)
+from .nodes.market import market_node
+from .nodes.plan import plan_node
+from .nodes.rebalance import rebalance_node
+from .nodes.retrieve import retrieve_node, rewrite_node, should_retry
+from .state import AdvisorState
 
 
 def build_graph(checkpointer=None):

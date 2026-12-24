@@ -4,8 +4,8 @@ what makes the agent auditable — every field here shows up in the trace and au
 """
 from __future__ import annotations
 
-from typing import Annotated, Any, Literal, TypedDict
 from operator import add
+from typing import Annotated, Any, Literal, TypedDict
 
 
 class Citation(TypedDict):
