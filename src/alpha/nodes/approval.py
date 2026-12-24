@@ -34,7 +34,8 @@ def approval_node(state: AdvisorState) -> dict:
     response = interrupt(request)
 
     # `response` is whatever the human passed to Command(resume=...).
-    decision = (response or {}).get("decision", "approved")
+    # No explicit decision means no release.
+    decision = (response or {}).get("decision", "rejected")
     note = (response or {}).get("note", "")
     audit.log("approval_decision", {"decision": decision, "note": note},
               run_id=state.get("client_id", ""))

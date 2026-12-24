@@ -30,7 +30,6 @@ class Neo4jKnowledgeGraph:
         from ..data import synth
 
         with self._driver.session() as s:
-            s.run("MATCH (n) DETACH DELETE n")  # demo data only — never run against prod
             for sid, (sname, iss_id, iss_name, sector) in synth._SECURITIES.items():
                 s.run(
                     """
@@ -105,6 +104,40 @@ class Neo4jKnowledgeGraph:
         with self._driver.session() as s:
             rec = s.run(cy, cid=client_id).single()
             return dict(rec["rp"]) if rec else {}
+
+    def subgraph(self, client_id: str) -> dict:
+        """Read the client's neighbourhood into a small networkx graph and export that, so
+        both backends return exactly the same shape and node ids."""
+        from .graphrag import KnowledgeGraph
+
+        kg = KnowledgeGraph()
+        with self._driver.session() as s:
+            client = s.run("MATCH (c:Client {id:$cid}) RETURN c.name AS name", cid=client_id).single()
+            policies = [dict(r) for r in s.run(
+                """MATCH (:Client {id:$cid})-[:HOLDS]->(sec:Security)-[:RESTRICTED_BY]->(p:Policy)
+                   RETURN sec.id AS security_id, p.name AS name, p.reason AS reason""",
+                cid=client_id,
+            )]
+        if client is None:
+            raise KeyError(client_id)
+        kg.add_node(client_id, "Client", name=client["name"])
+        profile = self.risk_profile(client_id)
+        if profile:
+            kg.add_node(f"PROFILE:{client_id}", "RiskProfile", name=profile.get("name", "Profile"))
+            kg.add_edge(client_id, "HAS_PROFILE", f"PROFILE:{client_id}")
+        for h in self.holdings(client_id):
+            sid, sector = h["security_id"], f"SECTOR:{h['sector']}"
+            kg.add_node(sid, "Security", name=h["security"])
+            kg.add_node(h["issuer_id"], "Issuer", name=h["issuer"])
+            kg.add_node(sector, "Sector", name=h["sector"])
+            kg.add_edge(client_id, "HOLDS", sid, weight=h["weight"])
+            kg.add_edge(sid, "ISSUED_BY", h["issuer_id"])
+            kg.add_edge(sid, "IN_SECTOR", sector)
+        for p in policies:
+            # The synthetic data has one policy; its node id matches the networkx build.
+            kg.add_node("POLICY:restricted", "Policy", name=p["name"], reason=p["reason"])
+            kg.add_edge(p["security_id"], "RESTRICTED_BY", "POLICY:restricted")
+        return kg.subgraph(client_id)
 
     def as_facts(self, client_id: str) -> list[dict]:
         # Reuse the exact flattening logic from the networkx version for parity.

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import uuid
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
 try:
@@ -31,7 +32,7 @@ CASES = [
 
 def run_case(case: dict, i: int) -> dict:
     app = build_graph()
-    thread = {"configurable": {"thread_id": f"eval-{i}"}}
+    thread = {"configurable": {"thread_id": f"eval-{i}-{uuid.uuid4().hex[:12]}"}}
     app.invoke({"request": case["request"]}, thread)
     state = app.get_state(thread).values
     scores = evaluate.evaluate(state.get("draft", ""), state.get("citations", []),

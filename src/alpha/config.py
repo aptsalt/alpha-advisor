@@ -18,6 +18,10 @@ load_dotenv()
 
 PROVIDER = os.getenv("ALPHA_PROVIDER", "mock").strip().lower()
 
+# ── API access ───────────────────────────────────────────────────────────────
+# When set, every /api/ route except /api/health needs the header X-API-Key.
+API_KEY = os.getenv("ALPHA_API_KEY", "").strip()
+
 # ── Ollama (local) ───────────────────────────────────────────────────────────
 # Task-based model routing: a small/fast model handles the many high-frequency calls
 # (intent classification, per-document relevance grading), a stronger model writes the

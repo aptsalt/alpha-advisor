@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
+import uuid
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from langgraph.types import Command
 from pydantic import BaseModel
 
@@ -29,12 +31,27 @@ app = FastAPI(title="ALPHA Advisor", version="1.0")
 _WEB = os.path.join(os.path.dirname(__file__), "web")
 
 
+@app.middleware("http")
+async def require_api_key(request: Request, call_next):
+    """Off unless ALPHA_API_KEY is set. Health stays open for probes and keep-warm."""
+    path = request.url.path
+    if config.API_KEY and path.startswith("/api/") and path != "/api/health":
+        sent = request.headers.get("x-api-key", "")
+        if not secrets.compare_digest(sent.encode(), config.API_KEY.encode()):
+            return JSONResponse({"detail": "missing or invalid API key"}, status_code=401)
+    return await call_next(request)
+
+
 @app.get("/")
 def home() -> FileResponse:
     """Serve the single-page advisor UI (same origin as the API, so no CORS needed)."""
     return FileResponse(os.path.join(_WEB, "index.html"))
 _graph = build_graph()  # one compiled graph; its checkpointer persists runs across requests
-_counter = {"n": 0}
+
+
+def _new_run_id() -> str:
+    # Unique across restarts and replicas: a durable checkpointer keeps old runs.
+    return f"run-{uuid.uuid4().hex[:12]}"
 
 
 class ReviewRequest(BaseModel):
@@ -58,8 +75,7 @@ def health() -> dict:
 
 @app.post("/api/review")
 def review(req: ReviewRequest) -> dict:
-    _counter["n"] += 1
-    run_id = req.run_id or f"run-{_counter['n']}"
+    run_id = req.run_id or _new_run_id()
     thread = {"configurable": {"thread_id": run_id}}
     result = _graph.invoke({"request": req.request}, thread)
     state = _state(run_id)
@@ -92,8 +108,7 @@ def review_stream(req: ReviewRequest) -> StreamingResponse:
     the UI can show the agent working live instead of waiting on a spinner — which matters
     when a real local/Azure model is doing the thinking. Ends with an `awaiting_approval`
     (or `completed`) event; the advisor's decision still goes through /decision."""
-    _counter["n"] += 1
-    run_id = req.run_id or f"run-{_counter['n']}"
+    run_id = req.run_id or _new_run_id()
     thread = {"configurable": {"thread_id": run_id}}
 
     def gen():
@@ -167,6 +182,9 @@ def evaluate_run(run_id: str) -> dict:
 @app.get("/api/graph/{client_id}")
 def client_graph(client_id: str) -> dict:
     from . import corpus
+    from .data import synth
+    if client_id not in synth.CLIENTS:
+        raise HTTPException(404, "unknown client_id")
     return corpus.knowledge_graph().subgraph(client_id)
 
 

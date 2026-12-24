@@ -85,6 +85,5 @@ if __name__ == "__main__":
         except Exception as e:  # noqa: BLE001
             print(f"  ERROR {t.__name__}: {type(e).__name__}: {e}")
     print(f"\n  {passed}/{len(tests)} passed")
-    if os.path.exists(os.environ["ALPHA_AUDIT_PATH"]):
-        os.remove(os.environ["ALPHA_AUDIT_PATH"])
+    audit.reset()
     sys.exit(0 if passed == len(tests) else 1)
