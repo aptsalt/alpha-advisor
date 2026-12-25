@@ -18,6 +18,7 @@ import json
 import os
 import secrets
 import uuid
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
@@ -60,12 +61,22 @@ class ReviewRequest(BaseModel):
 
 
 class Decision(BaseModel):
-    decision: str  # approved | rejected | edited
+    # Anything else is a 422: a mistyped decision must not use up the pause and discard the run.
+    decision: Literal["approved", "rejected", "edited"]
     note: str = ""
 
 
 def _state(run_id: str) -> dict:
     return _graph.get_state({"configurable": {"thread_id": run_id}}).values
+
+
+def _thread_for_new_run(run_id: str | None) -> tuple[str, dict]:
+    """A caller may name a new run, never an existing one: starting over on a paused run
+    would swap the briefing under the advisor who is about to approve it."""
+    run_id = run_id or _new_run_id()
+    if _state(run_id):
+        raise HTTPException(409, "run_id already exists; omit it to start a new run")
+    return run_id, {"configurable": {"thread_id": run_id}}
 
 
 @app.get("/api/health")
@@ -75,8 +86,7 @@ def health() -> dict:
 
 @app.post("/api/review")
 def review(req: ReviewRequest) -> dict:
-    run_id = req.run_id or _new_run_id()
-    thread = {"configurable": {"thread_id": run_id}}
+    run_id, thread = _thread_for_new_run(req.run_id)
     result = _graph.invoke({"request": req.request}, thread)
     state = _state(run_id)
 
@@ -108,8 +118,7 @@ def review_stream(req: ReviewRequest) -> StreamingResponse:
     the UI can show the agent working live instead of waiting on a spinner — which matters
     when a real local/Azure model is doing the thinking. Ends with an `awaiting_approval`
     (or `completed`) event; the advisor's decision still goes through /decision."""
-    run_id = req.run_id or _new_run_id()
-    thread = {"configurable": {"thread_id": run_id}}
+    run_id, thread = _thread_for_new_run(req.run_id)
 
     def gen():
         yield _sse({"type": "run", "run_id": run_id})
@@ -155,7 +164,9 @@ def decide(run_id: str, body: Decision) -> dict:
         snapshot = _graph.get_state(thread)
     except Exception:
         raise HTTPException(404, "unknown run_id") from None
-    if not snapshot.next:  # nothing pending → run already finished or never existed
+    if not snapshot.values:
+        raise HTTPException(404, "unknown run_id")
+    if not snapshot.next:  # nothing pending → the run already finished
         raise HTTPException(409, "run is not awaiting a decision")
 
     _graph.invoke(Command(resume={"decision": body.decision, "note": body.note}), thread)

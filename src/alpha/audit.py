@@ -118,7 +118,13 @@ def _verify(path: str, prev: str) -> bool:
         return head is None
     with open(path, encoding="utf-8") as f:
         for line in f:
-            rec = json.loads(line)
+            # A line that is not a record is damage, so the answer is False, not an exception.
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                return False
+            if not isinstance(rec, dict) or "hash" not in rec or "prev_hash" not in rec:
+                return False
             stored = rec.pop("hash")
             if rec["prev_hash"] != prev:
                 return False

@@ -19,7 +19,9 @@ from ..state import AdvisorState
 _PII = [
     ("ssn", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
     ("email", re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")),
-    ("phone", re.compile(r"\b\+?\d[\d\-\s().]{7,}\d\b")),
+    # Phone-shaped only (optional country code, then 3-3-4). "Any long run of digits" also
+    # redacted ISO dates, year ranges and amounts, in the request and in the briefing.
+    ("phone", re.compile(r"(?<![\w-])(?:\+?\d{1,3}[\s.-]?)?(?:\(\d{3}\)|\d{3})[\s.-]?\d{3}[\s.-]?\d{4}(?![\w-])")),
 ]
 
 _DISALLOWED = re.compile(r"\b(guarantee\w*|insider|front[- ]?run|launder)\b", re.I)
