@@ -17,6 +17,14 @@ _TOLERANCE = 0.15  # allowed drift from target equity weight before 'warn'
 _ORDER = {"pass": 0, "warn": 1, "fail": 2}
 
 
+def _is_equity(holding: dict) -> bool:
+    return holding["sector"] in ("Equity", "Energy")
+
+
+def _equity_target(profile: dict) -> float:
+    return _MANDATE_EQUITY_TARGET.get(profile.get("name", ""), 0.60)
+
+
 def assess(client_id: str) -> tuple[list[dict], str, dict]:
     """Return (findings, worst_status, context). Pure graph queries — no LLM."""
     kg = corpus.knowledge_graph()
@@ -27,9 +35,8 @@ def assess(client_id: str) -> tuple[list[dict], str, dict]:
     findings: list[dict] = []
 
     # suitability: equity weight vs mandate target
-    equity_w = sum(h["weight"] for h in holdings
-                   if h["sector"] in ("Equity", "Energy") or h["security_id"] == "TQQ")
-    target = _MANDATE_EQUITY_TARGET.get(profile.get("name", ""), 0.60)
+    equity_w = sum(h["weight"] for h in holdings if _is_equity(h))
+    target = _equity_target(profile)
     drift = equity_w - target
     if abs(drift) <= _TOLERANCE:
         findings.append({"check": "suitability", "status": "pass",
@@ -73,8 +80,10 @@ def propose_rebalance(client_id: str) -> dict:
 
     Strategy: (1) divest restricted holdings entirely; (2) trim any issuer above the
     concentration limit down to it; (3) reallocate the freed weight to a diversified
-    multi-issuer core so no single issuer breaches the limit — preserving the mandate's
-    equity/fixed-income split. Returns trades + the projected post-trade concentration.
+    multi-issuer core so no single issuer breaches the limit. The core can hold any
+    equity/fixed-income split, so the mandate is reachable when some split lands the whole
+    book within tolerance of its equity target. Returns trades + the projected post-trade
+    concentration; `compliant_after` needs both the issuer limit and the mandate to hold.
     """
     kg = corpus.knowledge_graph()
     holdings = {h["security_id"]: h for h in kg.holdings(client_id)}
@@ -112,11 +121,17 @@ def propose_rebalance(client_id: str) -> dict:
 
     # 3. reallocate freed weight to a diversified core (kept ≤ limit by construction)
     freed = round(1.0 - sum(weights.values()), 4)
+    kept_equity = sum(w for sid, w in weights.items() if _is_equity(holdings[sid]))
+    target = _equity_target(kg.risk_profile(client_id))
+    mandate_ok = (kept_equity <= target + _TOLERANCE + 1e-6
+                  and kept_equity + freed >= target - _TOLERANCE - 1e-6)
     if freed > 0.005:
         trades.append({"action": "BUY", "security": "Diversified Multi-Issuer Core",
                        "delta": freed, "from_weight": 0.0, "to_weight": freed,
                        "reason": "Reallocate freed weight across additional issuers so no single "
-                                 f"issuer exceeds {limit:.0%}; preserves the mandate's asset mix."})
+                                 f"issuer exceeds {limit:.0%}"
+                                 + ("; preserves the mandate's asset mix." if mandate_ok else
+                                    "; the mandate's equity target still needs review.")})
 
     # projected post-trade concentration of the *real* (single-name) issuers
     real: dict[str, float] = {}
@@ -131,4 +146,4 @@ def propose_rebalance(client_id: str) -> dict:
         projected["Diversified core (≤ limit per issuer)"] = freed
 
     return {"trades": trades, "projected_concentration": projected,
-            "max_issuer_after": round(top_after, 4), "compliant_after": top_after <= limit + 1e-6}
+            "max_issuer_after": round(top_after, 4), "compliant_after": top_after <= limit + 1e-6 and mandate_ok}

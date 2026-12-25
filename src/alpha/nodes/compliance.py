@@ -7,8 +7,7 @@
 
 Each produces a pass / warn / fail finding with a human-readable reason. The worst
 finding sets the run's compliance_status, which later gates the briefing's framing and
-is recorded in the audit log. This is where 'guardrails + explainability + compliance
-workflows' stop being buzzwords and become graph queries with thresholds.
+is recorded in the audit log. Every check is a graph query with a threshold.
 """
 from __future__ import annotations
 

@@ -5,9 +5,8 @@ Three scores, each answering a governance question a regulator would ask:
   groundedness      : (LLM-judge) is every factual claim actually supported by a source?
   suitability       : (LLM-judge) does the briefing correctly reflect the compliance findings?
 
-This is the JD's "explainability / governance" made measurable. Evals are the thing senior
-agentic roles probe hardest — "how do you know the agent is right?" — so the system scores
-its own output and the score is auditable. The deterministic metric needs no model; the two
+The system scores its own output so "how do you know the agent is right?" has a recorded
+answer. The deterministic metric needs no model; the two
 judge metrics use the strong model and degrade to a heuristic under the mock provider.
 """
 from __future__ import annotations

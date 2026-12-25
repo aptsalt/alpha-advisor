@@ -1,10 +1,8 @@
 """A minimal local vector store (numpy cosine over an in-memory matrix).
 
-Deliberately hand-rolled so the demo runs with no DB server and you can explain the
-mechanics end-to-end in an interview. The `VectorStore` surface (add / search) is the
+Deliberately hand-rolled so the demo runs with no DB server. The `VectorStore` surface (add / search) is the
 same one Chroma, PGVector, or Azure AI Search expose — swapping to a managed vector DB
-in production is an adapter change, not a rewrite. That provider-agnostic seam is the
-senior move; the numpy impl is just the default that always runs.
+in production is an adapter change, not a rewrite.
 """
 from __future__ import annotations
 

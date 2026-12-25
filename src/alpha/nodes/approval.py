@@ -1,4 +1,4 @@
-"""Human-in-the-loop approval node — the JD's 'human-in-the-loop AI workflows'.
+"""Human-in-the-loop approval node.
 
 This is a real LangGraph `interrupt()`: the graph pauses, persists its full state to the
 checkpointer, and surfaces an approval request to the caller. Nothing is finalized until
