@@ -217,12 +217,12 @@
 
   <div class="step flow" id="s7"><div class="num">7</div><div>
     <h4>draft <span class="file">nodes/draft.py</span> <span class="tag">grounding</span></h4>
-    <p>Writes the client briefing from all the gathered evidence, <b>citing every factual claim</b> [1][2]…,
+    <p>Writes the client briefing from all the gathered evidence, <b>asking the model to cite its evidence</b> [1][2]…,
       and <b>streams out token-by-token</b> live.</p></div></div>
 
   <div class="step gov" id="s8"><div class="num">8</div><div>
     <h4>output_guard <span class="file">nodes/guardrails.py</span> <span class="tag">governance · out</span></h4>
-    <p>Governance <b>after</b> drafting: rejects an uncited draft, scrubs any leaked PII, and appends the
+    <p>Governance <b>after</b> drafting: flags an uncited draft, scrubs any leaked PII, and appends the
       "not investment advice until approved" disclaimer.</p></div></div>
 
   <div class="step hitl" id="s9"><div class="num">9</div><div>

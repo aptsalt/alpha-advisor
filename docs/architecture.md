@@ -52,7 +52,7 @@ posting a feature you can point at and explain.
 | **RAG architectures + vector databases** | `rag/vectorstore.py` — embed + cosine top-k behind a `VectorStore` interface (swap Chroma / PGVector / Azure AI Search). |
 | **Graph RAG + knowledge graphs** | `rag/graphrag.py` — `client→holds→security→issuer / →sector` graph; multi-hop queries (issuer/sector concentration, restricted-list hits) vectors can't answer. |
 | **APIs / enterprise tools** | `nodes/market.py` — market data modelled as a *tool call*, not model free-text. |
-| **AI governance, guardrails, explainability, compliance** | `nodes/guardrails.py` (in/out guards, PII), `nodes/compliance.py` (3 checks with reasons), citations on every claim. |
+| **AI governance, guardrails, explainability, compliance** | `nodes/guardrails.py` (in/out guards, PII), `nodes/compliance.py` (3 checks with reasons), [n] citations to source ids. |
 | **Human-in-the-loop + auditability** | `nodes/approval.py` (`interrupt()` + `Command(resume=...)`), `audit.py` (hash-chained JSONL, `verify()`). |
 | **Scalable cloud deployment** | Stateless graph + external checkpointer → containerize; `docs/frameworks.md` covers Azure Container Apps + tracing. |
 | **Azure OpenAI** | `llm.py` Azure provider (chat + embeddings); `ALPHA_PROVIDER=azure`. |
@@ -68,7 +68,8 @@ posting a feature you can point at and explain.
 - **Vectors *and* a graph.** Prose questions ("what's the suitability policy?") are vector
   search; structural questions ("how concentrated is this client in one issuer?") are graph
   traversals. Agentic RAG routes to both and grades the combined evidence.
-- **Guardrails on both ends + a hard policy gate.** The model never sees client PII, and a
+- **Guardrails on both ends + a hard policy gate.** SSNs, emails and phone numbers are redacted before any model call (client names
+  and holdings are sent), and a
   prohibited request never reaches retrieval or client data at all (it routes to `refuse`).
 - **The human is the last actor.** `interrupt()` persists full state and waits. The agent
   proposes; the advisor disposes. Nothing reaches a client without a recorded human decision.
