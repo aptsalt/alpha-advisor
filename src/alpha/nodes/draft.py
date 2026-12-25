@@ -57,7 +57,7 @@ def draft_node(state: AdvisorState) -> dict:
     if plan.get("trades"):
         evidence_lines.append(f"After these trades the largest single issuer would be "
                               f"{plan['max_issuer_after']:.0%} "
-                              f"({'within' if plan['compliant_after'] else 'still above'} the policy limit).")
+                              f"({'policy checks pass' if plan['compliant_after'] else 'policy checks still open'}).")
 
     client_name = _client_name(state.get("client_id", ""))
     rebal_hint = (" If proposed trades are present, include a short 'Recommended actions' "

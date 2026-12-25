@@ -75,7 +75,7 @@
   /* SVG flow */
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
 
-  /* interview Q cards */
+  /* Q&A cards */
   .qa{border:1px solid var(--line2);border-left:3px solid var(--teal);background:rgba(45,212,191,.04);border-radius:10px;
     padding:0;margin:14px 0;overflow:hidden}
   .qa summary{cursor:pointer;list-style:none;padding:14px 16px;font-weight:700;font-size:15.5px;display:flex;justify-content:space-between;gap:10px}
@@ -119,7 +119,7 @@
   <a href="#pipeline">Pipeline</a>
   <a href="#steps">The 10 Steps</a>
   <a href="#flow">The Graph</a>
-  <a href="#interview">Interview Q&amp;A</a>
+  <a href="#design-qa">Design Q&amp;A</a>
   <a href="#design">Senior Design</a>
   <a href="#features">Features</a>
   <a href="#map">Code Map</a>
@@ -131,7 +131,7 @@
   <h1>ALPHA <span class="g">Advisor</span>, explained</h1>
   <p class="lede">A multi-agent copilot that prepares a wealth-management client portfolio review —
     <b style="color:var(--txt)">under human supervision</b>. It does the work autonomously, but pauses
-    for the advisor to approve before anything reaches the client, and logs every step to a tamper-proof trail.</p>
+    for the advisor to approve before anything reaches the client, and logs every step to a tamper-evident trail.</p>
   <div class="keyidea"><b>The key idea:</b> the <b>orchestration is the product</b>. The LLM is a swappable
     component — what makes this deployable in a regulated bank is the <i>graph of steps, the guardrails, and the
     audit trail</i> around the LLM.</div>
@@ -305,10 +305,10 @@
   </svg></div>
 </div></section>
 
-<!-- INTERVIEW Q&A -->
-<section id="interview"><div class="wrap">
-  <h2><span class="n">03</span>The three concepts they'll probe</h2>
-  <p class="sub">Click to reveal the crisp answer. Each is anchored to something you actually built.</p>
+<!-- DESIGN Q&A -->
+<section id="design-qa"><div class="wrap">
+  <h2><span class="n">03</span>Core design questions</h2>
+  <p class="sub">Click to reveal the answer. Each names the file behind it.</p>
 
   <details class="qa"><summary>Naive RAG vs Agentic RAG? <span class="plus">+</span></summary>
     <div class="ans">Naive = embed → top-k → generate. One shot, no self-check. <b>Agentic</b> = retrieval is a
@@ -339,8 +339,8 @@
 
 <!-- SENIOR DESIGN -->
 <section id="design"><div class="wrap">
-  <h2><span class="n">04</span>The choices that make it "senior"</h2>
-  <p class="sub">These matter more than any single line of code — they're what an interviewer listens for.</p>
+  <h2><span class="n">04</span>The design choices that matter</h2>
+  <p class="sub">These matter more than any single line of code.</p>
   <div class="design"><b>One typed state object.</b> <span class="why">Every node receives the same
     <code>AdvisorState</code> and returns a partial update. Because all state is explicit and typed, the run is
     inspectable and the audit trail is a byproduct, not extra work. In a regulated setting, explainability <i>is</i>
@@ -399,7 +399,7 @@
 <!-- QUIZ -->
 <section id="quiz"><div class="wrap">
   <h2><span class="n">07</span>Quiz yourself</h2>
-  <p class="sub">Answer out loud, then reveal. If you can do all six cleanly, you can carry the interview.</p>
+  <p class="sub">Answer, then reveal.</p>
 
   <div class="quiz"><div class="q">1. Walk me through what happens when an advisor asks for a portfolio review.</div>
     <button class="rev" onclick="this.nextElementSibling.classList.toggle('show')">Reveal</button>
@@ -440,7 +440,7 @@
   ALPHA Advisor — visual learning · all data synthetic ·
   <a href="https://aptsalt.github.io/alpha-advisor/">live demo</a> ·
   <a href="https://github.com/aptsalt/alpha-advisor">github.com/aptsalt/alpha-advisor</a>
-  <span style="color:var(--dim)"> — deep-dive docs (architecture, frameworks, interview Q&amp;A) live in the repo's <code>docs/</code> folder.</span>
+  <span style="color:var(--dim)"> — deep-dive docs (architecture, frameworks, design Q&amp;A) live in the repo's <code>docs/</code> folder.</span>
 </div></footer>
 
 <script>

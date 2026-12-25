@@ -1,4 +1,4 @@
-# ALPHA Advisor — Architecture & JD Mapping
+# ALPHA Advisor — Architecture
 
 A multi-agent wealth-advisory copilot that prepares a client portfolio review **under
 human supervision**. Built to make every line of the *Agentic AI / Agentic RAG Engineer*
@@ -41,13 +41,13 @@ posting a feature you can point at and explain.
  Every node writes an append-only, hash-chained audit record.                   (auditability)
 ```
 
-## Each JD requirement → where it lives
+## Where each capability lives
 
-| JD requirement | In ALPHA Advisor |
+| Capability | In ALPHA Advisor |
 |---|---|
 | **Agentic AI / Agentic RAG** | `nodes/retrieve.py` — retrieve → **grade** → **rewrite & retry** loop via a conditional edge (`should_retry`). Not one-shot RAG. |
-| **LangGraph** (or AutoGen/CrewAI/SK) | `graph.py` — `StateGraph`, conditional edges, `interrupt()`, checkpointer. The same flow in the other three frameworks: `docs/frameworks.md`. |
-| **Strong Python** | Typed `AdvisorState`, pure-ish node functions, provider abstraction, `lru_cache`d corpus, dataclasses. |
+| **LangGraph orchestration** | `graph.py` — `StateGraph`, conditional edges, `interrupt()`, checkpointer. The same flow in the other three frameworks: `docs/frameworks.md`. |
+| **Typed Python** | Typed `AdvisorState`, pure-ish node functions, provider abstraction, `lru_cache`d corpus, dataclasses. |
 | **Cost/latency engineering** | Task-based model routing (`llm.chat(..., fast=True)`) — a small model grades/classifies, a strong model drafts; graph facts skip LLM grading entirely. Live SSE streaming of node events (`/api/review/stream`). |
 | **RAG architectures + vector databases** | `rag/vectorstore.py` — embed + cosine top-k behind a `VectorStore` interface (swap Chroma / PGVector / Azure AI Search). |
 | **Graph RAG + knowledge graphs** | `rag/graphrag.py` — `client→holds→security→issuer / →sector` graph; multi-hop queries (issuer/sector concentration, restricted-list hits) vectors can't answer. |
@@ -57,7 +57,7 @@ posting a feature you can point at and explain.
 | **Scalable cloud deployment** | Stateless graph + external checkpointer → containerize; `docs/frameworks.md` covers Azure Container Apps + tracing. |
 | **Azure OpenAI** | `llm.py` Azure provider (chat + embeddings); `ALPHA_PROVIDER=azure`. |
 
-## Why these design choices (the interview answers)
+## Why these design choices
 
 - **One typed state object, nodes return partials.** Makes the run inspectable and the
   audit trail a byproduct, not extra work. In a regulated setting, *explainability is the

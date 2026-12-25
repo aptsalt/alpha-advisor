@@ -1,7 +1,6 @@
-# Interview Q&A — Agentic AI / Agentic RAG Engineer (ALPHA Wealth)
+# Design Q&A
 
-Senior-level framings, each anchored to something you actually built in this repo so you
-answer from experience, not theory. Bring the running demo.
+Questions a reviewer might ask about this design, each answered with the file that backs it.
 
 ## Agentic RAG
 
@@ -40,7 +39,7 @@ One typed state object flows through the graph; every node appends a trace entry
 an append-only, **hash-chained** audit record (each line's hash chains to the previous, so a
 deletion or edit is detectable; `audit.verify()` re-walks the chain). The briefing cites source ids
 with [n] markers; coverage is measured by the eval and is not complete. So for any output I can show: what ran,
-on what evidence, what compliance found, and which human approved it. *(`audit.py`.)*
+on what evidence, what compliance found, and what the reviewer decided. *(`audit.py`.)*
 
 **Q. A compliance check fails — what happens?**
 It doesn't silently block; it sets a `fail` status with a human-readable reason, that becomes
@@ -79,10 +78,9 @@ the orchestration contract fixed so the framework is swappable. *(`docs/framewor
 Specialized nodes (planner, retriever, compliance, writer) coordinated by an explicit graph —
 the supervisor/graph pattern. I chose explicit edges over free-form agent-to-agent chat
 precisely because auditability and bounded behavior matter more than emergent flexibility in
-wealth management. I can speak to the conversational multi-agent pattern (AutoGen) as the
-alternative and why I didn't pick it here.
+wealth management.
 
-## Likely curveballs
+## Other questions
 
 - **"How do you prevent hallucinated numbers?"** Market figures come from a *tool*, not model
   text; the draft node only cites provided evidence; the output guard flags a draft with no citations.

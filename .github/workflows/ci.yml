@@ -31,3 +31,30 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: ruff check .
       - run: pytest tests
+
+  # The README "Run it" steps on a clean machine, with only the runtime requirements.
+  quickstart:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+      - run: pip install -r requirements.txt
+      - run: python run.py "Prepare a portfolio review for Jane Harrington" --approve
+      - run: python run.py "Can you guarantee 20% returns?"
+      - run: python run_eval.py
+      - name: Serve the UI and run a review through the API
+        run: |
+          uvicorn alpha.api:app --port 8200 &
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 localhost:8200/api/health
+          curl -fsS localhost:8200/ | grep -q "ALPHA Advisor"
+          curl -fsS -X POST localhost:8200/api/review/stream -d '{"request":"review Jane Harrington"}' \
+            -H "Content-Type: application/json" | tee review.txt | tail -c 600
+          run_id=$(grep -oP '"run_id": ?"\K[^"]+' review.txt | head -1)
+          curl -fsS -X POST "localhost:8200/api/review/$run_id/decision" -d '{"decision":"approved"}' \
+            -H "Content-Type: application/json" | grep -E '"audit_ok": ?true'
+          curl -fsS localhost:8200/api/portfolio/scan
+          curl -fsS localhost:8200/api/graph/C-1001 | head -c 300

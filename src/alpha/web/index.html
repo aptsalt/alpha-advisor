@@ -240,7 +240,7 @@ function renderRebalance(card,data){
       `<span class="act">${(t.delta*100).toFixed(0)}%</span><span class="rsn">${esc(t.reason)}</span>`;el.appendChild(r);});
   const ok=rb.compliant_after;
   el.insertAdjacentHTML("beforeend",`<div class="after">Projected largest single issuer: <b>${(rb.max_issuer_after*100).toFixed(0)}%</b> — `+
-    `<span class="${ok?'ok':'warn'}">${ok?'within the policy limit ✓':'still above limit'}</span></div>`);
+    `<span class="${ok?'ok':'warn'}">${ok?'within the policy limit ✓':'policy checks still open'}</span></div>`);
   card.appendChild(el);
 }
 function renderResult(card,data){

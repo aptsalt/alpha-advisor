@@ -2,8 +2,8 @@
 
 Three providers, chosen via ALPHA_PROVIDER (default: mock):
   - mock   : deterministic, dependency-free. Always demoable, no keys, no network.
-  - ollama : local models (you have qwen2.5-coder + an embedding model). Real LLM behaviour, private.
-  - azure  : Azure OpenAI — the production target named in the ALPHA Wealth JD.
+  - ollama : local chat and embedding models. Real LLM behaviour, private.
+  - azure  : Azure OpenAI (chat + embeddings over REST).
 
 Provider is a runtime choice, never hard-coded into a node — the graph is identical
 across all three. That separation is the point: the orchestration is the asset.

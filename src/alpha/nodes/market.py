@@ -1,4 +1,4 @@
-"""Market-data tool node — the 'tool integration' line of the JD.
+"""Market-data tool node.
 
 A deterministic synthetic feed standing in for a Bloomberg/Refinitiv/market-data API.
 Modelled as a tool the agent calls (not free text the model hallucinates) so the figures

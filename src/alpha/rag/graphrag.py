@@ -1,6 +1,6 @@
 """Graph RAG over a wealth-management knowledge graph (networkx, in-memory).
 
-Schema (the JD's "knowledge graphs" + "Graph RAG"):
+Schema:
 
     (Client) -[:HOLDS {weight}]-> (Security) -[:ISSUED_BY]-> (Issuer)
     (Security) -[:IN_SECTOR]-> (Sector)            # sector is a property of the security/fund
