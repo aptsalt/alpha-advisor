@@ -567,8 +567,8 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
     durable, scalable. <span class="muted">(approval.py, api.py.)</span></div>
 
   <div class="callout q"><b>How is it explainable / auditable?</b> One typed state object; every node
-    appends a trace step and writes a hash-chained audit record; every claim in the briefing is
-    cited. For any output I can show what ran, on what evidence, what compliance found, and which
+    appends a trace step and writes a hash-chained audit record; briefings cite their evidence with [n]
+    markers (coverage is measured, not complete). For any output I can show what ran, on what evidence, what compliance found, and which
     human approved it. <span class="muted">(audit.py.)</span></div>
 
   <div class="callout q"><b>Deploy &amp; scale on Azure?</b> Stateless graph + durable checkpointer →
@@ -577,8 +577,8 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
     <span class="muted">(deployment.md.)</span></div>
 
   <div class="callout q"><b>Preventing hallucinated numbers?</b> Market figures come from a <i>tool</i>,
-    not model text; the draft only cites provided evidence; the output guard rejects an uncited
-    draft. PII never reaches the model. <span class="muted">(market.py, guardrails.py.)</span></div>
+    not model text; the draft only cites provided evidence; the output guard flags a draft with no
+    citations. SSNs, emails and phone numbers are redacted before any model call. <span class="muted">(market.py, guardrails.py.)</span></div>
 </div></section>
 
 <footer><div class="wrap">

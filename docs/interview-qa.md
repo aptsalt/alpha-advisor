@@ -38,8 +38,8 @@ attach the advice disclaimer. *(`nodes/guardrails.py`.)*
 **Q. How is the agent explainable / auditable?**
 One typed state object flows through the graph; every node appends a trace entry and writes
 an append-only, **hash-chained** audit record (each line's hash chains to the previous, so a
-deletion or edit is detectable; `audit.verify()` re-walks the chain). Every factual line in
-the briefing carries a citation back to a source id. So for any output I can show: what ran,
+deletion or edit is detectable; `audit.verify()` re-walks the chain). The briefing cites source ids
+with [n] markers; coverage is measured by the eval and is not complete. So for any output I can show: what ran,
 on what evidence, what compliance found, and which human approved it. *(`audit.py`.)*
 
 **Q. A compliance check fails — what happens?**
@@ -85,7 +85,7 @@ alternative and why I didn't pick it here.
 ## Likely curveballs
 
 - **"How do you prevent hallucinated numbers?"** Market figures come from a *tool*, not model
-  text; the draft node only cites provided evidence; the output guard rejects an uncited draft.
+  text; the draft node only cites provided evidence; the output guard flags a draft with no citations.
 - **"PII / data residency?"** PII redacted pre-model; provider-portable so it can run fully
   on-prem/in-VPC with Ollama or a self-hosted model — no data leaves the boundary.
 - **"What breaks first at scale?"** The in-memory vector store and checkpointer — both are

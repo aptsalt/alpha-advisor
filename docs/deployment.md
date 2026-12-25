@@ -102,5 +102,4 @@ secrets, scale-to-zero, and HTTP autoscale to 5 replicas.
 
 > **Status:** the FastAPI service, OpenTelemetry tracing, checkpointer factory, and Neo4j
 > adapter run/verify locally (with graceful fallbacks). The Dockerfile, bicep, and deploy
-> script are deployment artifacts — correct and ready, exercised when pointed at a real Azure
-> subscription. (Docker/Azure were not available in the build environment.)
+> script are written but have never been built or run against a real Azure subscription.
