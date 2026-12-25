@@ -96,7 +96,7 @@ hash-chained audit trail.
  decisions go to a hash-chained audit log · OpenTelemetry span per node (opt-in)
 ```
 
-Full walkthrough + design rationale: [docs/architecture.md](docs/architecture.md).
+Full walkthrough + design rationale: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -183,7 +183,7 @@ docs/                      architecture · frameworks · deployment · study-gui
 
 ## Docs
 
-- [Architecture](docs/architecture.md) ·
+- [Architecture](docs/ARCHITECTURE.md) ·
   [Framework comparison (notes, only LangGraph is implemented)](docs/frameworks.md) ·
   [Deployment & scaling](docs/deployment.md) ·
   [Design Q&A](docs/design-qa.md) ·
