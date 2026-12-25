@@ -6,6 +6,7 @@ from __future__ import annotations
 from .. import audit, llm
 from ..data import synth
 from ..state import AdvisorState
+from .guardrails import redact
 
 _SYS = ("[TASK:classify_intent] You are a wealth-advisory planning agent. Classify the "
         "advisor's request as one of: portfolio_review, holding_lookup, general. "
@@ -14,7 +15,8 @@ _SYS = ("[TASK:classify_intent] You are a wealth-advisory planning agent. Classi
 
 def plan_node(state: AdvisorState) -> dict:
     request = state["request"]
-    intent = llm.chat(_SYS, request, fast=True).strip().split()[0].lower()
+    # plan runs before input_guard, so redact here too: the model never gets the raw request.
+    intent = llm.chat(_SYS, redact(request)[0], fast=True).strip().split()[0].lower()
     if intent not in {"portfolio_review", "holding_lookup", "general"}:
         intent = "portfolio_review"
 
