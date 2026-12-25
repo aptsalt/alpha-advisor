@@ -108,15 +108,14 @@
   <a href="#audit">Audit</a>
   <a href="#frameworks">Frameworks</a>
   <a href="#deploy">Deploy / Scale</a>
-  <a href="#interview">Interview Script</a>
+  <a href="#design-qa">Design Q&amp;A</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <div class="kicker">Study guide · Agentic AI / Agentic RAG Engineer</div>
+  <div class="kicker">Study guide · agentic RAG with human approval</div>
   <h1>ALPHA <span class="g">Advisor</span></h1>
   <p class="lede">A multi-agent wealth-advisory copilot that prepares a client portfolio
-    review <b>under human supervision</b> — built so every line of the job posting is a
-    feature you can point at and explain. This page is your map of the code.</p>
+    review <b>under human supervision</b> . This page is your map of the code.</p>
   <div class="pipe">
     <span>plan</span><b>→</b><span class="gov">input_guard</span><b>→</b>
     <span class="rag">retrieve ⇄ rewrite</span><b>→</b><span>market</span><b>→</b>
@@ -360,7 +359,7 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
     <tr><td class="mono">approval ⏸</td><td><code>interrupt()</code> — pause for advisor</td>
         <td>advisor approves → finalize</td></tr>
   </table>
-  <div class="callout"><b>The money detail for the interview:</b> compliance flags a
+  <div class="callout"><b>The key detail:</b> compliance flags a
     <b>78% single-issuer concentration in "Vantage Funds"</b>. No single holding is 78% — the
     graph <i>aggregated two different funds (GLX + AGG) issued by the same firm</i>. That's a
     multi-hop relationship query a vector store cannot answer. It's the cleanest one-sentence
@@ -501,7 +500,7 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
 <!-- FRAMEWORKS -->
 <section id="frameworks"><div class="wrap">
   <h2><span class="n">07</span>Framework comparison</h2>
-  <p class="sub">The JD names four. Built on LangGraph; able to speak to all. The orchestration
+  <p class="sub">Built on LangGraph; the other three are notes only. The orchestration
     contract is the asset — each framework would re-implement <i>this graph</i>.</p>
   <table>
     <tr><th></th><th>LangGraph ✅</th><th>AutoGen</th><th>CrewAI</th><th>Semantic Kernel</th></tr>
@@ -511,12 +510,12 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
     <tr><td>Durability</td><td>Typed state + checkpointers</td><td>Conversation history</td><td>Task context</td><td>Kernel memory</td></tr>
     <tr><td>Best fit here</td><td class="ok">regulated, auditable, HITL</td><td>research multi-agent</td><td>quick role pipelines</td><td>Azure/.NET enterprise</td></tr>
   </table>
-  <div class="callout q"><b>If they ask "why LangGraph not Semantic Kernel?"</b> — "The workflow
+  <div class="callout q"><b>Why LangGraph and not Semantic Kernel?</b> The workflow
     is a stateful graph with conditional loops and a durable human pause, which is LangGraph's
     exact model and gives me deterministic, inspectable, resumable control — what a regulated
     setting needs. Semantic Kernel is the natural pick if the bank is Azure/.NET end-to-end; the
     nodes port to plugins, the graph shape and guardrails don't change. I keep the orchestration
-    contract fixed so the framework stays swappable."</div>
+    contract fixed so the framework stays swappable.</div>
 </div></section>
 
 <!-- DEPLOY -->
@@ -545,11 +544,11 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
   </div>
 </div></section>
 
-<!-- INTERVIEW -->
-<section id="interview"><div class="wrap">
-  <h2><span class="n">09</span>Interview Q&amp;A — fast recall</h2>
-  <p class="sub">Each answer is anchored to code you actually wrote. Full set in
-    <code>docs/interview-qa.md</code>.</p>
+<!-- DESIGN Q&A -->
+<section id="design-qa"><div class="wrap">
+  <h2><span class="n">09</span>Design Q&amp;A</h2>
+  <p class="sub">Each answer names the file behind it. Full set in
+    <code>docs/design-qa.md</code>.</p>
 
   <div class="callout q"><b>Naive vs Agentic RAG?</b> Naive = embed→top-k→generate, one shot.
     Agentic = retrieval is a decision: grade results, rewrite &amp; retry on weak evidence. In
@@ -568,8 +567,8 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
 
   <div class="callout q"><b>How is it explainable / auditable?</b> One typed state object; every node
     appends a trace step and writes a hash-chained audit record; briefings cite their evidence with [n]
-    markers (coverage is measured, not complete). For any output I can show what ran, on what evidence, what compliance found, and which
-    human approved it. <span class="muted">(audit.py.)</span></div>
+    markers (coverage is measured, not complete). For any output I can show what ran, on what evidence, what compliance found, and what the
+    reviewer decided. <span class="muted">(audit.py.)</span></div>
 
   <div class="callout q"><b>Deploy &amp; scale on Azure?</b> Stateless graph + durable checkpointer →
     containerize → Azure Container Apps, Azure OpenAI, Azure AI Search + Neo4j, OTel→Azure Monitor,
@@ -583,7 +582,7 @@ g.add_conditional_edges(<span class="s">"approval"</span>, route_after_approval,
 
 <footer><div class="wrap">
   ALPHA Advisor study guide · all data synthetic · open <code>docs/architecture.md</code>,
-  <code>docs/frameworks.md</code>, <code>docs/interview-qa.md</code>, <code>docs/deployment.md</code>
+  <code>docs/frameworks.md</code>, <code>docs/design-qa.md</code>, <code>docs/deployment.md</code>
   for the long form. Run it: <code>python run.py "Prepare a portfolio review for Jane Harrington" --approve</code>
 </div></footer>
 

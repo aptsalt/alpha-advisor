@@ -1,10 +1,10 @@
 # Agentic Frameworks — LangGraph · AutoGen · CrewAI · Semantic Kernel
 
-The JD names all four. ALPHA Advisor is built on **LangGraph**, but the orchestration —
+ALPHA Advisor is built on **LangGraph**, but the orchestration —
 plan → guard → agentic-retrieve → tools → compliance → draft → human-approval → finalize —
-is the durable asset. Each framework would re-implement *that*. Here's how to speak to each.
+is the durable asset. Each framework would re-implement *that*.
 
-## The one-paragraph positioning (say this in the interview)
+## Summary
 
 > "I treat the framework as an implementation detail under a fixed orchestration contract.
 > LangGraph fit ALPHA Advisor because the workflow is a **stateful graph with conditional
@@ -37,7 +37,7 @@ is the durable asset. Each framework would re-implement *that*. Here's how to sp
   sequences them; a function filter implements the guardrails; approval via a hook before the
   finalize function. Most natural if the bank is Azure/.NET end-to-end.
 
-## RAG vocabulary the interview will probe
+## RAG vocabulary
 
 - **Naive RAG** — embed query → top-k → stuff context → generate. One shot, no self-check.
 - **Agentic RAG** — an agent *decides* what/whether to retrieve, **grades** results, and can
@@ -47,7 +47,7 @@ is the durable asset. Each framework would re-implement *that*. Here's how to sp
 - **Hybrid** — combine vector + graph (+ keyword/BM25); grade and merge. ALPHA Advisor does
   vector + graph and grades the union.
 
-## Production hardening (what changes for the cloud line of the JD)
+## Production hardening
 
 - **Vector DB**: swap the numpy `VectorStore` for Azure AI Search / PGVector / Chroma (same
   `add`/`search` surface).

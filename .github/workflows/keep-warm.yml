@@ -1,4 +1,4 @@
-# Keeps the free-tier Render deploy warm so a recruiter clicking the link never hits a
+# Keeps the free-tier Render deploy warm so a visitor does not hit a
 # ~50s cold start. Pings the health endpoint every 14 minutes (free tier sleeps after 15).
 # Set the repo variable DEPLOY_URL (Settings → Secrets and variables → Actions → Variables)
 # to your Render URL, e.g. https://alpha-advisor.onrender.com

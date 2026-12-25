@@ -1,7 +1,6 @@
 # Deployment & Production Hardening (Phase 4)
 
-How ALPHA Advisor goes from a local demo to a scalable, observable service on Azure —
-the "deploy scalable AI solutions in cloud environments" line of the JD. Every swap below
+How ALPHA Advisor goes from a local demo to a scalable, observable service on Azure. Every swap below
 is an **adapter change behind an existing seam**, not a rewrite; the orchestration graph,
 guardrails, and audit logic are untouched.
 

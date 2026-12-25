@@ -29,6 +29,7 @@ hash-chained audit trail.
 - **Graph RAG:** [`rag/graphrag.py`](src/alpha/rag/graphrag.py) walks `client → holding → issuer / sector` for concentration and restricted-list questions.
 - **Guardrails and compliance:** [`nodes/guardrails.py`](src/alpha/nodes/guardrails.py) and [`nodes/compliance.py`](src/alpha/nodes/compliance.py).
 - **Audit:** [`audit.py`](src/alpha/audit.py), hash-chained JSONL with `verify()`.
+- **Rebalancing:** [`advice.py`](src/alpha/advice.py), with [tests over 200 random portfolios](tests/test_rebalance.py).
 - **Tests:** [`tests/`](tests), including [a check that no raw SSN or email reaches a model prompt](tests/test_pii_boundary.py).
 
 ---
@@ -47,8 +48,9 @@ hash-chained audit trail.
 - **Graph RAG** — a `client→holding→issuer→sector` knowledge graph answers multi-hop questions
   (e.g. a **78% issuer concentration aggregated across two funds** — invisible to vector search).
 - **Rebalancing** — computes specific trades (divest restricted, trim over-concentrated issuers,
-  reallocate to a diversified core) that bring the book back within policy. Numbers are computed,
-  never generated.
+  reallocate to a diversified core) and re-checks the issuer limit and the mandate's equity range
+  on the result. The core is a placeholder assumed to hold many issuers, not a real fund. Numbers
+  are computed, never generated.
 - **Governance** — SSNs, emails and phone numbers are regex-redacted before any model call (client
   names and holdings are sent), a hard policy gate (prohibited requests never reach retrieval or
   client data), a flag on drafts with no citations, an advice disclaimer.
@@ -175,7 +177,7 @@ src/alpha/
   rag/                     vectorstore.py (numpy) · graphrag.py (networkx) · neo4j_adapter.py
   data/synth.py            synthetic clients, documents, knowledge graph
   web/index.html           single-page UI (served by the API)
-tests/                     end-to-end graph tests plus API, audit, checkpoint and Neo4j adapter tests
+tests/                     end-to-end graph tests plus rebalancing, API, audit, checkpoint and Neo4j adapter tests
 docs/                      architecture · frameworks · deployment · study-guide.html · static demo
 ```
 
@@ -184,6 +186,7 @@ docs/                      architecture · frameworks · deployment · study-gui
 - [Architecture](docs/architecture.md) ·
   [Framework comparison (notes, only LangGraph is implemented)](docs/frameworks.md) ·
   [Deployment & scaling](docs/deployment.md) ·
+  [Design Q&A](docs/design-qa.md) ·
   [Visual study guide](docs/study-guide.html)
 
 ---
